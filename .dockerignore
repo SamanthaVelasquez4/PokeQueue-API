@@ -1,0 +1,10 @@
+expertos/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+*.db
+release.txt
+.gitignore
+.git
