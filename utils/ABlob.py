@@ -24,3 +24,18 @@ class ABlob:
             expiry=datetime.utcnow() + timedelta(hours=1)
         )
         return sas_token
+    
+    def delete_blob(self, id: int, db_error: bool = False):
+        blob_name = f"poke_report_{id}.csv"
+        result = {"deleted": False, "error": None}
+        try:
+            blob_client = self.container_client.get_blob_client(blob_name)
+            if not blob_client.exists():
+                result["error"] = "Report not found."
+                return result
+            blob_client.delete_blob()
+            result["deleted"] = True
+            return result
+        except Exception as e:
+            result["error"] = f"Error deleting blob: {e}"
+            return result

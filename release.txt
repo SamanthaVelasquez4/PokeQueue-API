@@ -2,12 +2,12 @@ docker buildx build --platform linux/amd64 -t pokeapi:latest . --load
 
 docker run -d -p 8000:80 --name pokeapi-container --env-file .env pokeapi:latest
 
-docker rm -f pokeapi
+docker rm -f pokeapi-container
 
 az acr login --name acrpokequeuedoriandev
 
 docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:latest
-docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:0.6.0
+docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:0.7.0
 
 docker push acrpokequeuedoriandev.azurecr.io/pokeapi:latest
-docker push acrpokequeuedoriandev.azurecr.io/pokeapi:0.6.0
+docker push acrpokequeuedoriandev.azurecr.io/pokeapi:0.7.0

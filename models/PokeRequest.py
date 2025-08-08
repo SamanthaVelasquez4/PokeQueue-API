@@ -26,3 +26,9 @@ class PokemonRequest(BaseModel):
         description="Status", 
         example="sent"
     )
+
+    sample_size: Optional[int] = Field(
+        default=None,
+        gt=0,
+        description="Tamaño de muestra para el reporte"
+    )

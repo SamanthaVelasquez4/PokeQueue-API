@@ -42,8 +42,8 @@ async def update_pokemon_request( pokemon_request: PokemonRequest) -> dict:
 
 async def insert_pokemon_request( pokemon_request: PokemonRequest) -> dict:
     try:
-        query = " exec pokequeue.create_poke_request ? "
-        params = [pokemon_request.pokemon_type]
+        query = " exec pokequeue.create_poke_request ?, ?"
+        params = [pokemon_request.pokemon_type, pokemon_request.sample_size]
         result = await execute_query_json( query , params, True )
         result_dict = json.loads(result)
 
@@ -75,3 +75,39 @@ async def get_all_request() -> dict:
         id = record['ReportId']
         record['url'] = f"{record['url']}?{blob.generate_sas(id)}"
     return result_dict
+
+async def delete_pokemon_request(id: int) -> dict:
+    try:
+        #Verificar que el reporte existe en la base de datos
+        select_query = "SELECT * FROM pokequeue.requests WHERE id = ?"
+        select_params = [id]
+        select_result = await execute_query_json(select_query, select_params)
+        select_dict = json.loads(select_result)
+        if not select_dict:
+            logger.error(f"Report with id {id} not found in DB.")
+            raise HTTPException(status_code=404, detail="Report not found in database.")
+
+        # Eliminar el archivo CSV del contenedor en Azure Blob Storage
+        blob = ABlob()
+        blob_result = blob.delete_blob(id)
+        if not blob_result["deleted"]:
+            logger.error(f"Blob not deleted for id {id}: {blob_result['error']}")
+            raise HTTPException(status_code=404, detail=blob_result["error"] or "Blob not found.")
+
+        # Eliminar el registro del reporte en la tabla de Azure SQL DB
+        delete_query = "DELETE FROM pokequeue.requests WHERE id = ?"
+        delete_params = [id]
+        try:
+            delete_result = await execute_query_json(delete_query, delete_params, True)
+            delete_dict = json.loads(delete_result)
+        except Exception as db_e:
+            logger.error(f"Database error deleting report id {id}: {db_e}")
+            raise HTTPException(status_code=500, detail="Database error deleting report.")
+
+        return {
+            "deleted": True,
+            "message": f"Report {id} deleted successfully."
+        }
+    except Exception as e:
+        logger.error(f"Error deleting pokemon request {e}")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
