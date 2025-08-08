@@ -7,7 +7,7 @@ docker rm -f pokeapi
 az acr login --name acrpokequeuedoriandev
 
 docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:latest
-docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:0.0.0
+docker tag pokeapi:latest acrpokequeuedoriandev.azurecr.io/pokeapi:0.6.0
 
 docker push acrpokequeuedoriandev.azurecr.io/pokeapi:latest
-docker push acrpokequeuedoriandev.azurecr.io/pokeapi:0.0.0
+docker push acrpokequeuedoriandev.azurecr.io/pokeapi:0.6.0
